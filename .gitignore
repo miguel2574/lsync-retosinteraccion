@@ -1,0 +1,17 @@
+.env
+.DS_Store
+*.log
+
+# Firma de la app: nunca al repo
+*.jks
+*.keystore
+key.properties
+
+# Flutter / Android (los de mobile/ ya tienen su propio .gitignore)
+mobile/build/
+mobile/.dart_tool/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# Capturas generadas por tool/screenshots (se regeneran)
+mobile/tool/screenshots/out/
