@@ -17,6 +17,10 @@ bool isLandscape(BuildContext context) {
   return size.width > size.height;
 }
 
+/// Pantalla baja (menos de 480 dp de alto): el móvil tumbado. Solo ahí se compacta todo
+/// para que quepa; una tablet en horizontal tiene alto de sobra.
+bool isShortScreen(BuildContext context) => MediaQuery.sizeOf(context).height < 480;
+
 /// Ancho máximo del contenido de lectura: en una tablet las tarjetas no se estiran de
 /// lado a lado (las líneas muy largas cuestan de leer).
 const maxContentWidth = 720.0;

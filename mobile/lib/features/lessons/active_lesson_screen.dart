@@ -319,6 +319,8 @@ class _ActiveLessonScreenState extends ConsumerState<ActiveLessonScreen> {
     final gpsColor = _driveError != null ? scheme.error : scheme.primary;
     final speed = _speed.round();
     // Sobre el mapa, las superficies van casi opacas para que se lean sobre cualquier tesela.
+    // Tablet: el panel de anotación es más ancho y los botones, más altos.
+    final wide = windowClassOf(context) == WindowClass.expanded && !isShortScreen(context);
     final panelColor = tokens.cardOpaque.withValues(alpha: motorMode ? 1 : 0.94);
     final panelShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.radius),
@@ -453,7 +455,7 @@ class _ActiveLessonScreenState extends ConsumerState<ActiveLessonScreen> {
           backgroundColor: background,
           foregroundColor: foreground,
           textStyle: big ? text.headlineSmall : text.titleMedium,
-          minimumSize: Size(64, tokens.primaryActionHeight),
+          minimumSize: Size(64, tokens.primaryActionHeight * (wide ? 1.6 : 1)),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         ),
         onPressed: onPressed,
@@ -683,7 +685,14 @@ class _ActiveLessonScreenState extends ConsumerState<ActiveLessonScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                header,
+                                // En tablet los datos no se estiran de lado a lado.
+                                Align(
+                                  alignment: Alignment.topLeft,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 560),
+                                    child: header,
+                                  ),
+                                ),
                                 if (motorMode) ...[
                                   const SizedBox(height: 12),
                                   Expanded(
@@ -702,7 +711,7 @@ class _ActiveLessonScreenState extends ConsumerState<ActiveLessonScreen> {
                           ),
                           const SizedBox(width: 16),
                           SizedBox(
-                            width: 340,
+                            width: wide ? 420 : 340,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [Flexible(child: SingleChildScrollView(child: panel))],

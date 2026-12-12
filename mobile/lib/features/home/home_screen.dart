@@ -93,6 +93,8 @@ class HomeScreen extends ConsumerWidget {
     final muted = scheme.onSurfaceVariant;
     final tokens = LsTokens.of(context);
     final landscape = isLandscape(context);
+    // Tablet en horizontal: las baldosas se reparten todo el alto en vez de quedarse arriba.
+    final fillActions = landscape && MediaQuery.sizeOf(context).height >= 600;
     final unread = (user.isInstructor ? demoInstructorNotices : demoNotices)
         .where((n) => n.unread)
         .length;
@@ -131,8 +133,10 @@ class HomeScreen extends ConsumerWidget {
     final actions = user.isInstructor
         ? ActionGrid(
             columns: 2,
+            fill: fillActions,
             children: [
               ActionTile(
+                large: fillActions,
                 icon: Icons.play_arrow_rounded,
                 label: 'Iniciar clase',
                 description: 'GPS, velocidad y comentarios por voz',
@@ -148,6 +152,7 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
               ActionTile(
+                large: fillActions,
                 icon: Icons.calendar_month_outlined,
                 label: 'Mis próximas clases',
                 description: plural(
@@ -158,12 +163,14 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => _open(context, const InstructorAgendaScreen()),
               ),
               ActionTile(
+                large: fillActions,
                 icon: Icons.route_outlined,
                 label: 'Historial',
                 description: 'Rutas y comentarios de clases pasadas',
                 onPressed: () => _open(context, const HistoryScreen()),
               ),
               ActionTile(
+                large: fillActions,
                 icon: Icons.map_outlined,
                 label: 'Progreso de alumnos',
                 description: 'Zonas que dominan y temas a mejorar',
@@ -174,8 +181,10 @@ class HomeScreen extends ConsumerWidget {
         : // En horizontal, las tres baldosas en una fila en vez de una debajo de otra.
           ActionGrid(
             columns: 1,
+            fill: fillActions,
             children: [
               ActionTile(
+                large: fillActions,
                 icon: Icons.add,
                 label: 'Clases futuras',
                 description: 'Reserva o cancela clases prácticas',
@@ -184,6 +193,7 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => _open(context, const BookClassScreen()),
               ),
               ActionTile(
+                large: fillActions,
                 icon: Icons.route_outlined,
                 label: 'Historial de clases anteriores',
                 description: 'Aquí puedes revisar tus rutas y tus comentarios',
@@ -191,6 +201,7 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => _open(context, const HistoryScreen()),
               ),
               ActionTile(
+                large: fillActions,
                 icon: Icons.map_outlined,
                 label: 'Mapa de progreso',
                 description: 'Zonas por las que más y menos has circulado',
@@ -267,10 +278,12 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   Expanded(
                     flex: 3,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
-                      children: [actions],
-                    ),
+                    child: fillActions
+                        ? Padding(padding: const EdgeInsets.fromLTRB(8, 16, 24, 16), child: actions)
+                        : ListView(
+                            padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
+                            children: [actions],
+                          ),
                   ),
                 ],
               )

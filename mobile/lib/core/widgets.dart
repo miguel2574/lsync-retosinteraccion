@@ -45,6 +45,7 @@ class ActionTile extends StatelessWidget {
     this.description,
     this.primary = false,
     this.wide = false,
+    this.large = false,
   });
 
   final IconData icon;
@@ -56,6 +57,9 @@ class ActionTile extends StatelessWidget {
   final bool primary;
   final bool wide;
 
+  /// Baldosa alta (tablet en horizontal): icono y textos más grandes para llenarla.
+  final bool large;
+
   @override
   Widget build(BuildContext context) {
     final tokens = LsTokens.of(context);
@@ -65,14 +69,12 @@ class ActionTile extends StatelessWidget {
     final muted = primary
         ? fg.withValues(alpha: 0.85)
         : Theme.of(context).colorScheme.onSurfaceVariant;
-    final titleStyle = (wide ? text.titleLarge : text.titleMedium)?.copyWith(
-      color: fg,
-      fontWeight: FontWeight.w700,
-    );
+    final titleStyle = (large ? text.headlineSmall : (wide ? text.titleLarge : text.titleMedium))
+        ?.copyWith(color: fg, fontWeight: FontWeight.w700);
 
-    // En la acción principal ancha el icono va junto al título, como en el prototipo; en
-    // horizontal, en todas las anchas, para que quepan sin desplazar.
-    final landscape = isLandscape(context);
+    // En la acción principal ancha el icono va junto al título, como en el prototipo; con el
+    // móvil tumbado, en todas las anchas, para que quepan sin desplazar.
+    final landscape = isShortScreen(context);
     final inlineIcon = wide && (primary || landscape);
     final Widget heading = inlineIcon
         ? Row(
@@ -99,16 +101,18 @@ class ActionTile extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           child: ConstrainedBox(
-            // En horizontal sin alto mínimo: la altura de la pantalla es lo que falta.
+            // Con el móvil tumbado sin alto mínimo: la altura de la pantalla es lo que falta.
             constraints: BoxConstraints(minHeight: wide || landscape ? 0 : 140),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: wide && !landscape ? 20 : 14),
+              padding: large
+                  ? const EdgeInsets.all(24)
+                  : EdgeInsets.symmetric(horizontal: 16, vertical: wide && !landscape ? 20 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (!inlineIcon) ...[
-                    Icon(icon, size: tokens.iconSize, color: fg),
+                    Icon(icon, size: tokens.iconSize * (large ? 2 : 1), color: fg),
                     SizedBox(height: wide ? 8 : 12),
                   ],
                   Column(
@@ -120,7 +124,9 @@ class ActionTile extends StatelessWidget {
                         SizedBox(height: inlineIcon ? 10 : 4),
                         Text(
                           description!,
-                          style: (wide ? text.bodyMedium : text.bodySmall)?.copyWith(color: muted),
+                          style:
+                              (large ? text.bodyLarge : (wide ? text.bodyMedium : text.bodySmall))
+                                  ?.copyWith(color: muted),
                         ),
                       ],
                     ],
@@ -161,7 +167,14 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = inkOf(color);
+    // Sobre fondo oscuro (modo noche) el tono se aclara en vez de oscurecerse.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final hsl = HSLColor.fromColor(color);
+    final fg = !dark
+        ? inkOf(color)
+        : hsl.lightness >= 0.78
+        ? color
+        : hsl.withLightness(0.78).toColor();
     final style = Theme.of(
       context,
     ).textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700);
@@ -337,22 +350,27 @@ class ScreenHint extends StatelessWidget {
 
 /// Coloca las [ActionTile] por parejas, con la misma altura en cada fila.
 class ActionGrid extends StatelessWidget {
-  const ActionGrid({super.key, required this.children, this.columns = 2});
+  const ActionGrid({super.key, required this.children, this.columns = 2, this.fill = false});
 
   final List<Widget> children;
 
   /// Baldosas por fila (más en horizontal, para no estirarlas).
   final int columns;
 
+  /// Las filas se reparten todo el alto disponible (tablet en horizontal) en vez de
+  /// ocupar solo lo que miden.
+  final bool fill;
+
   @override
   Widget build(BuildContext context) {
     const gap = 12.0;
+    Widget row(Widget child) => fill ? Expanded(child: child) : IntrinsicHeight(child: child);
     return Column(
       children: [
         for (var i = 0; i < children.length; i += columns) ...[
           if (i > 0) const SizedBox(height: gap),
-          IntrinsicHeight(
-            child: Row(
+          row(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var j = i; j < i + columns; j++) ...[
